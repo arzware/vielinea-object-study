@@ -71,51 +71,33 @@
     revealNodes.forEach(node => observer.observe(node));
   } else revealNodes.forEach(node => node.classList.add('in-view'));
 
-  const artifactCopy = {
-    silhouette:{number:'STUDY 01',name:'Draped silhouette',material:'LINEN · AIR · MOVEMENT'},
-    object:{number:'STUDY 02',name:'Structured object',material:'LEATHER · VOLUME · HOLD'},
-    ornament:{number:'STUDY 03',name:'Fine ornament',material:'GOLD · REFLECTION · LINE'}
-  };
-  $$('[data-artifact]').forEach(button => button.addEventListener('click', () => {
-    $$('[data-artifact]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    const mode = button.dataset.artifact;
-    const copy = artifactCopy[mode];
-    $('#artifact-number').textContent = copy.number;
-    $('#artifact-name').textContent = copy.name;
-    $('#artifact-material').textContent = copy.material;
-    window.dispatchEvent(new CustomEvent('artifact:mode', {detail:{mode}}));
-  }));
-  const motionButton = $('#motion-toggle');
-  if (reducedMotion) {
-    motionButton.setAttribute('aria-pressed','true');
-    motionButton.textContent = 'OBJECT STILL';
-  }
-  motionButton.addEventListener('click', () => {
-    const paused = motionButton.getAttribute('aria-pressed') !== 'true';
-    motionButton.setAttribute('aria-pressed', String(paused));
-    motionButton.textContent = paused ? 'PLAY OBJECT' : 'PAUSE OBJECT';
-    window.dispatchEvent(new CustomEvent('artifact:pause', {detail:{paused}}));
-  });
-
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reducedMotion) {
-    $$('[data-tilt]').forEach(card => {
-      card.addEventListener('pointermove', event => {
-        const rect = card.getBoundingClientRect();
-        const rx = ((event.clientY - rect.top) / rect.height - .5) * -4;
-        const ry = ((event.clientX - rect.left) / rect.width - .5) * 4;
-        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-      });
-      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-    });
-  }
-
   const grid = $('#product-grid');
   const status = $('#result-status');
   const search = $('#product-search');
-  const categoryNames = {dresses:'DRESS',pants:'TAILORING',tops:'TOP',blouses:'BLOUSE',skirts:'SKIRT',handbags:'OBJECT',jewelry:'ORNAMENT'};
+  const categoryNames = {dresses:'DRESS',pants:'TAILORING',tops:'TOP',blouses:'BLOUSE',skirts:'SKIRT',handbags:'CARRY OBJECT',jewelry:'METAL'};
   const priceMarkup = product => product.discount
     ? `${money(salePrice(product))} <del>${money(product.price)}</del>`
     : money(product.price);
+
+  let stageIndex = 0;
+  const updateStage = nextIndex => {
+    stageIndex = (nextIndex + products.length) % products.length;
+    const product = products[stageIndex];
+    const image = $('#stage-image');
+    image.style.opacity = '0';
+    setTimeout(() => {
+      image.src = `assets/${product.image}`;
+      image.alt = product.title;
+      image.style.opacity = '1';
+    }, reducedMotion ? 0 : 140);
+    $('#stage-index').textContent = `${String(stageIndex + 1).padStart(2,'0')} / ${products.length}`;
+    $('#stage-category').textContent = categoryNames[product.category];
+    $('#stage-title').textContent = product.title;
+    $('#stage-price').innerHTML = priceMarkup(product);
+    $('#stage-quick').dataset.stageQuick = product.id;
+    $('.hero-counter').textContent = String(stageIndex + 1).padStart(3,'0');
+  };
+  $$('[data-stage-shift]').forEach(button => button.addEventListener('click', () => updateStage(stageIndex + Number(button.dataset.stageShift))));
   const matchesFilter = product => {
     if (activeFilter === 'all') return true;
     if (activeFilter === 'wardrobe') return product.category !== 'handbags' && product.category !== 'jewelry';
@@ -124,21 +106,29 @@
   };
   const cardMarkup = (product, index) => `
     <article class="product-card" data-product-id="${product.id}">
+      <span class="product-number">${String(index + 1).padStart(2,'0')}</span>
       <div class="product-visual">
         ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
-        <img src="assets/${product.image}" alt="${product.title}" width="900" height="900" loading="lazy">
-        <button class="save-button" type="button" data-save="${product.id}" aria-label="${wishlist.has(product.id) ? 'Remove' : 'Save'} ${product.title}" aria-pressed="${wishlist.has(product.id)}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-        </button>
-        <button class="quick-button" type="button" data-quick="${product.id}">QUICK VIEW</button>
+        <img src="assets/${product.image}" alt="${product.title}" width="900" height="900" loading="eager">
       </div>
-      <div class="product-meta"><span class="product-code">OBJ.${String(index + 1).padStart(2,'0')} · ${categoryNames[product.category]}</span><h3 class="product-title">${product.title}</h3><span class="product-price">${priceMarkup(product)}</span></div>
+      <div class="product-meta">
+        <span class="product-code">SIGNAL.${String(index + 1).padStart(2,'0')} / ${categoryNames[product.category]}</span>
+        <h3 class="product-title">${product.title}</h3>
+        <p class="product-description">${product.description}</p>
+        <span class="product-price">${priceMarkup(product)}</span>
+      </div>
+      <div class="product-actions">
+        <button class="save-button" type="button" data-save="${product.id}" aria-label="${wishlist.has(product.id) ? 'Remove' : 'Save'} ${product.title}" aria-pressed="${wishlist.has(product.id)}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> SAVE
+        </button>
+        <button class="quick-button" type="button" data-quick="${product.id}">OPEN ↗</button>
+      </div>
     </article>`;
   const renderProducts = () => {
     const query = search.value.trim().toLowerCase();
     const visible = products.filter(product => matchesFilter(product) && (!query || `${product.title} ${product.category} ${product.description}`.toLowerCase().includes(query)));
-    grid.innerHTML = visible.length ? visible.map((product,index) => cardMarkup(product,index)).join('') : `<div class="empty-results"><h3>No objects found.</h3><p>Try another term or return to the full collection.</p><button type="button" id="clear-filters">CLEAR FILTERS</button></div>`;
-    status.textContent = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'} shown`;
+    grid.innerHTML = visible.length ? visible.map((product,index) => cardMarkup(product,index)).join('') : `<div class="empty-results"><div><h3>NO SIGNAL.</h3><p>Change the command or reopen the full transmission.</p><button type="button" id="clear-filters">RESET INDEX</button></div></div>`;
+    status.textContent = `${String(visible.length).padStart(2,'0')} / ${products.length} signals online`;
     $('#clear-filters')?.addEventListener('click', () => { search.value=''; setFilter('all'); });
   };
   const setFilter = filter => {
@@ -167,7 +157,7 @@
     localStorage.setItem('vielinea-object-wishlist', JSON.stringify([...wishlist]));
     $('#wishlist-count').textContent = wishlist.size;
     $('#wishlist-count').setAttribute('aria-label', `${wishlist.size} saved ${wishlist.size === 1 ? 'piece' : 'pieces'}`);
-    $('.wishlist-trigger').setAttribute('aria-label', `Show saved pieces, ${wishlist.size}`);
+    $('.wishlist-trigger').setAttribute('aria-label', `Saved ${wishlist.size} ${wishlist.size === 1 ? 'piece' : 'pieces'}`);
   };
   const toggleWishlist = productId => {
     const product = products.find(item => item.id === productId);
@@ -199,6 +189,11 @@
     $('#quick-save').textContent = wishlist.has(productId) ? 'SAVED' : 'SAVE PIECE';
     quickView.showModal();
   };
+  $('#stage-quick').addEventListener('click', event => openQuickView(event.currentTarget.dataset.stageQuick));
+  $('#signal-stage').addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') updateStage(stageIndex - 1);
+    if (event.key === 'ArrowRight') updateStage(stageIndex + 1);
+  });
   $('#quick-sizes').addEventListener('click', event => {
     const button = event.target.closest('[data-size]');
     if (!button) return;
@@ -271,6 +266,7 @@
   });
 
   $('#year').textContent = new Date().getFullYear();
+  updateStage(0);
   persistWishlist();
   renderProducts();
   renderCart();

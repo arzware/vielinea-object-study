@@ -1,35 +1,38 @@
-# VIELINEA — Object Study 01
+# VIELINEA SIGNAL
 
-An independent 3D artifact-inspired storefront concept based on the public VIELINEA website.
+An independent, attention-first frontend concept for VIELINEA.
 
-## Design direction
+## Direction
 
-- Preserves the source ivory, aubergine, gold, Playfair Display, Inter, and quiet-luxury identity.
-- Reframes the collection as three artifact studies: silhouette, object, and ornament.
-- Adds an interaction-activated Three.js sculpture with immediate CSS, mobile, and reduced-motion fallbacks.
-- Includes collection search/filtering, quick view, sizes, wishlist, persistent cart, and newsletter feedback.
+VIELINEA SIGNAL replaces the conventional luxury-editorial storefront with a fashion-broadcast interface:
 
-## Source truth
+- fixed desktop command rail and mobile action dock
+- full-screen live product transmission
+- oversized grotesk typography and technical mono labels
+- ink, chalk, vermilion, and acid color system
+- moving information ticker and direct state transitions
+- numbered alternating product index instead of a card grid
+- full-height product and bag stages
 
-Product names, prices, discounts, descriptions, sizes, shipping/return statements, and atelier copy were taken from the public VIELINEA site. Official public imagery was optimized locally for this redesign preview.
+## Storefront behavior
 
-Unverified customer testimonials and dead social links from the source were intentionally omitted.
+- 12-piece searchable and filterable catalog
+- live featured-product controls
+- persistent saved pieces and shopping bag
+- Quick View with size validation
+- quantity controls and calculated subtotals
+- responsive mobile navigation
+- reduced-motion support
+- newsletter preview feedback
 
-## Prototype boundaries
-
-- Cart and wishlist are local-browser demonstrations using `localStorage`.
-- Checkout and payment are not connected.
-- Newsletter submission is simulated locally.
-- Product inventory is not synchronized with a backend.
-
-## Local preview
+## Run locally
 
 ```bash
-python3 -m http.server 8895 --bind 127.0.0.1
+python3 -m http.server 8895
 ```
 
 Open `http://127.0.0.1:8895/`.
 
-## Technology
+## Prototype boundaries
 
-Static semantic HTML, CSS, JavaScript, Three.js 0.160.1, local WebP assets, and self-hosted fonts.
+Checkout, payment, inventory synchronization, and newsletter delivery are intentionally not connected. Wishlist and cart state use browser local storage.
